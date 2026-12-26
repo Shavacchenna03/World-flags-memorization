@@ -244,7 +244,9 @@ Each country is mapped to exactly one primary continent in `src/lib/countries.ts
 
 - **Typed answer normalization (`src/lib/answers.ts`):** Trims whitespace, lowercases, decomposes Unicode accents (`NFD` + strip `\u0300-\u036f`), replaces punctuation/dashes/typographic apostrophes with spaces, and collapses spaces. Matches against `name`, `officialName`, or `APPROVED_ALIASES` (26 curated alias entries including `US`, `GB`, `AE`, `CD`, `CG`, `VA`, `KR`, `KP`, `RU`, `TL`, `MM`, `NL`, `SZ`, `CV`, `CZ`, `TR`, `CI`, etc.).
 - **Cloud mastery score (`src/lib/progress/merge.ts`):** For a country with `attempts` total recall attempts and `correct` correct answers:
-  $$\text{mastery} = \min\!\left(100,\; \max\!\left(0,\; \operatorname{round}\!\left(\frac{\text{correct}}{\text{attempts}} \times \min\!\left(1,\; \frac{\text{attempts}}{5}\right) \times 100\right)\right)\right)$$
+
+  $$\text{mastery} = \min\left(100,\; \max\left(0,\; \mathrm{round}\left(\frac{\text{correct}}{\text{attempts}} \times \min\left(1,\; \frac{\text{attempts}}{5}\right) \times 100\right)\right)\right)$$
+
   One correct answer yields `20` (not `100`), preventing instant mastery on low attempt volume.
 - **Moving Flag Wall (`src/components/MovingFlagWall.tsx`):** Distributes all 195 countries across 9 alternating vertical columns (`up`/`down`, durations `34s–46s`, staggered negative delays, opacities `0.52–0.70`). Each column duplicates its flag sequence twice and animates `translateY` by `50%` for a seamless CSS loop with zero JavaScript per-frame cost. `prefers-reduced-motion: reduce` halts animation cleanly.
 
