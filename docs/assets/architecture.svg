@@ -1,0 +1,340 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 790" width="1220" height="790" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Vexifer System Architecture</title>
+  <desc id="arch-desc">Layered architecture diagram showing Vexifer interface routes, Next.js edge middleware and auth callback, TypeScript domain and sync logic, bundled local assets and browser storage, Supabase Auth and Postgres, offline dataset scripts, and planned Phase 3 features.</desc>
+
+  <defs>
+    <!-- Crisp arrowheads per layer -->
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#9333ea" />
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#ea580c" />
+    </marker>
+    <marker id="arrow-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#64748b" />
+    </marker>
+
+    <!-- Subtle drop shadow for cards -->
+    <filter id="card-shadow" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.06" />
+    </filter>
+  </defs>
+
+  <style>
+    .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace; }
+    .title { font-size: 22px; font-weight: 700; fill: #0f172a; letter-spacing: -0.02em; }
+    .subtitle { font-size: 13px; font-weight: 400; fill: #475569; }
+    .layer-tag { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; }
+    .node-title { font-size: 13.5px; font-weight: 700; }
+    .node-sub { font-size: 11px; font-weight: 500; opacity: 0.92; }
+    .node-path { font-size: 10px; font-weight: 500; opacity: 0.85; }
+    .edge-label { font-size: 10px; font-weight: 600; }
+    .legend-text { font-size: 11px; font-weight: 600; fill: #334155; }
+    .pill-text { font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; }
+  </style>
+
+  <!-- Solid background for light & dark GitHub themes -->
+  <rect x="0" y="0" width="1220" height="790" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1220" height="92" rx="14" fill="#ffffff" />
+  <rect x="0" y="76" width="1220" height="16" fill="#ffffff" />
+  <line x1="0" y1="92" x2="1220" y2="92" stroke="#e2e8f0" stroke-width="1.5" />
+
+  <!-- Brand emblem (inline vector flag mark) -->
+  <g transform="translate(26, 21)">
+    <rect x="0" y="0" width="50" height="50" rx="11" fill="#171814" />
+    <g transform="translate(8, 9) scale(0.24)">
+      <circle cx="56" cy="52" r="10" fill="#8b8e78" />
+      <rect x="51.5" y="52" width="9" height="98" rx="4.5" fill="#8b8e78" />
+      <path d="M 60,102 C 78,96 102,104 122,116 L 168,82 C 170,98 172,114 176,126 C 142,138 106,120 60,132 Z" fill="#a6a77a" />
+      <path d="M 60,66 C 88,54 122,72 176,60 C 170,80 171,102 176,126 L 168,82 L 122,116 C 106,104 82,97 60,102 Z" fill="#f0e8d6" />
+      <path d="M 85,99 C 97,99 106,105 122,118 L 168,82 L 161,84 L 122,111 C 112,102 100,98 85,99 Z" fill="#171814" />
+    </g>
+  </g>
+
+  <text x="90" y="42" class="sans title">Vexifer — System Architecture</text>
+  <text x="90" y="62" class="sans subtitle">Next.js 15 · 195 Bundled Flags · Local-First · Optional Supabase Sync</text>
+
+  <!-- Layer Legend -->
+  <g transform="translate(658, 26)">
+    <rect x="0" y="0" width="536" height="40" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+    <!-- Interface -->
+    <rect x="12" y="13" width="13" height="13" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6" />
+    <text x="31" y="24" class="sans legend-text">Interface</text>
+    <!-- Backend -->
+    <rect x="94" y="13" width="13" height="13" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6" />
+    <text x="113" y="24" class="sans legend-text">Backend</text>
+    <!-- Logic -->
+    <rect x="174" y="13" width="13" height="13" rx="3" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6" />
+    <text x="193" y="24" class="sans legend-text">Logic</text>
+    <!-- Data -->
+    <rect x="240" y="13" width="13" height="13" rx="3" fill="#ffedd5" stroke="#ea580c" stroke-width="1.6" />
+    <text x="259" y="24" class="sans legend-text">Data</text>
+    <!-- External -->
+    <rect x="303" y="13" width="13" height="13" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.6" />
+    <text x="322" y="24" class="sans legend-text">External</text>
+    <!-- Planned -->
+    <rect x="386" y="13" width="13" height="13" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3.5 2.5" />
+    <text x="405" y="24" class="sans legend-text">Planned (dashed)</text>
+  </g>
+
+  <!-- ==================== LAYER BANDS ==================== -->
+
+  <!-- Band 1: INTERFACE (Blue) -->
+  <rect x="22" y="114" width="1176" height="114" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5" />
+  <rect x="22" y="114" width="102" height="114" rx="10" fill="#dbeafe" />
+  <rect x="112" y="114" width="12" height="114" fill="#dbeafe" />
+  <line x1="124" y1="114" x2="124" y2="228" stroke="#93c5fd" stroke-width="1" />
+  <text x="73" y="167" text-anchor="middle" class="sans layer-tag" fill="#1e3a8a">INTERFACE</text>
+  <text x="73" y="182" text-anchor="middle" class="sans node-path" fill="#1d4ed8">Client / RSC</text>
+
+  <!-- Band 2: BACKEND (Green) -->
+  <rect x="22" y="256" width="1176" height="96" rx="10" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5" />
+  <rect x="22" y="256" width="102" height="96" rx="10" fill="#dcfce7" />
+  <rect x="112" y="256" width="12" height="96" fill="#dcfce7" />
+  <line x1="124" y1="256" x2="124" y2="352" stroke="#86efac" stroke-width="1" />
+  <text x="73" y="300" text-anchor="middle" class="sans layer-tag" fill="#14532d">BACKEND</text>
+  <text x="73" y="315" text-anchor="middle" class="sans node-path" fill="#15803d">Next.js Edge</text>
+
+  <!-- Band 3: LOGIC (Purple) -->
+  <rect x="22" y="382" width="1176" height="116" rx="10" fill="#faf5ff" stroke="#e9d5ff" stroke-width="1.5" />
+  <rect x="22" y="382" width="102" height="116" rx="10" fill="#f3e8ff" />
+  <rect x="112" y="382" width="12" height="116" fill="#f3e8ff" />
+  <line x1="124" y1="382" x2="124" y2="498" stroke="#d8b4fe" stroke-width="1" />
+  <text x="73" y="436" text-anchor="middle" class="sans layer-tag" fill="#581c87">LOGIC</text>
+  <text x="73" y="451" text-anchor="middle" class="sans node-path" fill="#7e22ce">src/lib/*</text>
+
+  <!-- Band 4: DATA (Orange) -->
+  <rect x="22" y="528" width="1176" height="106" rx="10" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5" />
+  <rect x="22" y="528" width="102" height="106" rx="10" fill="#ffedd5" />
+  <rect x="112" y="528" width="12" height="106" fill="#ffedd5" />
+  <line x1="124" y1="528" x2="124" y2="634" stroke="#fdba74" stroke-width="1" />
+  <text x="73" y="577" text-anchor="middle" class="sans layer-tag" fill="#7c2d12">DATA</text>
+  <text x="73" y="592" text-anchor="middle" class="sans node-path" fill="#c2410c">Local Assets</text>
+
+  <!-- Band 5: EXTERNAL SERVICES (Grey) -->
+  <rect x="22" y="662" width="1176" height="102" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" />
+  <rect x="22" y="662" width="102" height="102" rx="10" fill="#e2e8f0" />
+  <rect x="112" y="662" width="12" height="102" fill="#e2e8f0" />
+  <line x1="124" y1="662" x2="124" y2="764" stroke="#94a3b8" stroke-width="1" />
+  <text x="73" y="708" text-anchor="middle" class="sans layer-tag" fill="#334155">EXTERNAL</text>
+  <text x="73" y="723" text-anchor="middle" class="sans node-path" fill="#475569">Services</text>
+
+  <!-- ==================== ARROWS (drawn BEFORE node boxes so tips stay clean) ==================== -->
+
+  <!-- Column 1: Landing & Explorer -> Domain & Answers (straight through open Backend band) -->
+  <line x1="290" y1="210" x2="290" y2="400" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <rect x="218" y="294" width="144" height="20" rx="5" fill="#ffffff" stroke="#bfdbfe" stroke-width="1" />
+  <text x="290" y="308" text-anchor="middle" class="sans edge-label" fill="#1e40af">loads 195 flags &amp; filter</text>
+
+  <!-- Column 2: Dashboard / Study / Practice -> Progress & Repository (straight through open Backend band) -->
+  <line x1="590" y1="210" x2="590" y2="400" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <rect x="512" y="294" width="156" height="20" rx="5" fill="#ffffff" stroke="#bfdbfe" stroke-width="1" />
+  <text x="590" y="308" text-anchor="middle" class="sans edge-label" fill="#1e40af">study &amp; practice events</text>
+
+  <!-- Dashboard -> Domain & Answers (diagonal subtle elbow inside top of Logic band) -->
+  <path d="M 460 440 L 442 440" stroke="#9333ea" stroke-width="2" marker-end="url(#arrow-purple)" />
+
+  <!-- Progress & Repository -> Theme, Prefs & Session -->
+  <line x1="744" y1="440" x2="774" y2="440" stroke="#9333ea" stroke-width="2" marker-end="url(#arrow-purple)" />
+
+  <!-- Auth UI -> Edge Middleware -->
+  <line x1="872" y1="210" x2="872" y2="270" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <text x="862" y="245" text-anchor="end" class="sans edge-label" fill="#1e40af">requests</text>
+
+  <!-- Auth UI -> Auth Callback & SSR -->
+  <line x1="1048" y1="210" x2="1048" y2="270" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <text x="1038" y="245" text-anchor="end" class="sans edge-label" fill="#1e40af">email link</text>
+
+  <!-- Domain & Answers -> Bundled Assets -->
+  <line x1="290" y1="478" x2="290" y2="544" stroke="#9333ea" stroke-width="2" marker-end="url(#arrow-purple)" />
+  <rect x="234" y="502" width="112" height="18" rx="4" fill="#ffffff" stroke="#e9d5ff" stroke-width="1" />
+  <text x="290" y="514.5" text-anchor="middle" class="sans edge-label" fill="#6b21a8">static import</text>
+
+  <!-- Progress & Repository <-> Browser Storage -->
+  <line x1="600" y1="478" x2="600" y2="544" stroke="#9333ea" stroke-width="2" marker-start="url(#arrow-purple)" marker-end="url(#arrow-purple)" />
+  <rect x="542" y="502" width="116" height="18" rx="4" fill="#ffffff" stroke="#e9d5ff" stroke-width="1" />
+  <text x="600" y="514.5" text-anchor="middle" class="sans edge-label" fill="#6b21a8">read / write v1</text>
+
+  <!-- Theme/Prefs/Session -> Browser Storage (no crossings) -->
+  <path d="M 865 478 L 865 511 L 690 511 L 690 544" fill="none" stroke="#9333ea" stroke-width="1.8" marker-end="url(#arrow-purple)" />
+
+  <!-- Progress & Repository -> Supabase Auth & Postgres (left corridor x=460, zero crossings) -->
+  <path d="M 480 478 L 480 514 L 456 514 L 456 646 L 620 646 L 620 676" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-grey)" />
+  <rect x="468" y="636" width="132" height="20" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="534" y="649.5" text-anchor="middle" class="sans edge-label" fill="#334155">RLS upsert (signed-in)</text>
+
+  <!-- Auth Callback & SSR -> Supabase Auth & Postgres (right outer corridor x=1164) -->
+  <path d="M 1136 304 L 1164 304 L 1164 714 L 1138 714" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow-green)" />
+  <rect x="1116" y="500" width="68" height="32" rx="4" fill="#ffffff" stroke="#bbf7d0" stroke-width="1" />
+  <text x="1150" y="513" text-anchor="middle" class="sans edge-label" fill="#15803d">PKCE &amp;</text>
+  <text x="1150" y="525" text-anchor="middle" class="sans edge-label" fill="#15803d">cookies</text>
+
+  <!-- mledoze/countries JSON -> Bundled Assets (offline build/audit arrow) -->
+  <line x1="286" y1="678" x2="286" y2="618" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-grey)" />
+  <rect x="202" y="636" width="168" height="20" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="286" y="649.5" text-anchor="middle" class="sans edge-label" fill="#475569">offline build / audit scripts</text>
+
+  <!-- ==================== NODES ==================== -->
+
+  <!-- ROW 1: INTERFACE (Blue) -->
+
+  <!-- Node 1: Landing & Explorer -->
+  <g filter="url(#card-shadow)">
+    <rect x="148" y="132" width="284" height="78" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+    <!-- Flag icon -->
+    <g transform="translate(162, 148)">
+      <rect x="0" y="0" width="28" height="28" rx="6" fill="#2563eb" opacity="0.14" />
+      <line x1="8" y1="7" x2="8" y2="21" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round" />
+      <path d="M 8 8 L 21 10 L 18 14 L 21 18 L 8 16 Z" fill="#2563eb" />
+    </g>
+    <text x="200" y="159" class="sans node-title" fill="#1e3a8a">Landing &amp; Flag Explorer</text>
+    <text x="200" y="177" class="sans node-sub" fill="#1e40af">MovingFlagWall (9 cols) · Search &amp; filter</text>
+    <text x="200" y="195" class="mono node-path" fill="#1d4ed8">/ · /learn/explorer</text>
+  </g>
+
+  <!-- Node 2: Dashboard, Study & Practice -->
+  <g filter="url(#card-shadow)">
+    <rect x="454" y="132" width="272" height="78" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+    <!-- Layers/Cards icon -->
+    <g transform="translate(468, 148)">
+      <rect x="0" y="0" width="28" height="28" rx="6" fill="#2563eb" opacity="0.14" />
+      <rect x="6" y="7" width="16" height="11" rx="2" fill="none" stroke="#1e3a8a" stroke-width="1.8" />
+      <path d="M 9 21 L 19 21" stroke="#2563eb" stroke-width="2" stroke-linecap="round" />
+    </g>
+    <text x="506" y="159" class="sans node-title" fill="#1e3a8a">Dashboard, Study &amp; Practice</text>
+    <text x="506" y="177" class="sans node-sub" fill="#1e40af">MCQ · Typed Recall · Flashcards · Pace</text>
+    <text x="506" y="195" class="mono node-path" fill="#1d4ed8">/learn · /study · /practice</text>
+  </g>
+
+  <!-- Node 3: Auth UI Pages -->
+  <g filter="url(#card-shadow)">
+    <rect x="774" y="132" width="362" height="78" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+    <!-- Lock icon -->
+    <g transform="translate(788, 148)">
+      <rect x="0" y="0" width="28" height="28" rx="6" fill="#2563eb" opacity="0.14" />
+      <rect x="8" y="13" width="12" height="8" rx="2" fill="#2563eb" />
+      <path d="M 10.5 13 V 10.5 A 3.5 3.5 0 0 1 17.5 10.5 V 13" fill="none" stroke="#1e3a8a" stroke-width="1.8" />
+    </g>
+    <text x="826" y="159" class="sans node-title" fill="#1e3a8a">Authentication UI &amp; Header State</text>
+    <text x="826" y="177" class="sans node-sub" fill="#1e40af">Email/password auth · Guest access · Onboarding</text>
+    <text x="826" y="195" class="mono node-path" fill="#1d4ed8">/login · /signup · /forgot · /reset</text>
+  </g>
+
+  <!-- ROW 2: BACKEND (Green) -->
+
+  <!-- Node 4: Edge Middleware -->
+  <g filter="url(#card-shadow)">
+    <rect x="774" y="272" width="174" height="64" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2" />
+    <text x="861" y="296" text-anchor="middle" class="sans node-title" fill="#14532d">Edge Middleware</text>
+    <text x="861" y="313" text-anchor="middle" class="sans node-sub" fill="#166534">Session refresh &amp; guards</text>
+    <text x="861" y="327" text-anchor="middle" class="mono node-path" fill="#15803d">src/middleware.ts</text>
+  </g>
+
+  <!-- Node 5: Auth Callback & SSR -->
+  <g filter="url(#card-shadow)">
+    <rect x="962" y="272" width="174" height="64" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2" />
+    <text x="1049" y="296" text-anchor="middle" class="sans node-title" fill="#14532d">Auth Callback &amp; SSR</text>
+    <text x="1049" y="313" text-anchor="middle" class="sans node-sub" fill="#166534">PKCE exchange · cookies</text>
+    <text x="1049" y="327" text-anchor="middle" class="mono node-path" fill="#15803d">/auth/callback · server.ts</text>
+  </g>
+
+  <!-- ROW 3: LOGIC (Purple) -->
+
+  <!-- Node 6: Domain & Answer Engine -->
+  <g filter="url(#card-shadow)">
+    <rect x="148" y="402" width="292" height="76" rx="8" fill="#f3e8ff" stroke="#9333ea" stroke-width="2" />
+    <text x="166" y="427" class="sans node-title" fill="#581c87">Domain &amp; Answer Engine</text>
+    <text x="166" y="445" class="sans node-sub" fill="#6b21a8">Continent rules · Batching (5/10/15) · Aliases</text>
+    <text x="166" y="463" class="mono node-path" fill="#7e22ce">countries.ts · batches.ts · answers.ts</text>
+  </g>
+
+  <!-- Node 7: Progress & Repository -->
+  <g filter="url(#card-shadow)">
+    <rect x="462" y="402" width="282" height="76" rx="8" fill="#f3e8ff" stroke="#9333ea" stroke-width="2" />
+    <text x="480" y="427" class="sans node-title" fill="#581c87">Progress &amp; Sync Repository</text>
+    <text x="480" y="445" class="sans node-sub" fill="#6b21a8">Next lesson · Merge · Mastery score (0–100)</text>
+    <text x="480" y="463" class="mono node-path" fill="#7e22ce">repository.ts · merge.ts · progress.ts</text>
+  </g>
+
+  <!-- Node 8: Theme, Prefs & Session -->
+  <g filter="url(#card-shadow)">
+    <rect x="774" y="402" width="194" height="76" rx="8" fill="#f3e8ff" stroke="#9333ea" stroke-width="2" />
+    <text x="790" y="427" class="sans node-title" fill="#581c87">Theme &amp; Session</text>
+    <text x="790" y="445" class="sans node-sub" fill="#6b21a8">3 palettes · Shuffle state</text>
+    <text x="790" y="463" class="mono node-path" fill="#7e22ce">theme.ts · session.ts</text>
+  </g>
+
+  <!-- Node 9 (PLANNED): Review Scheduler -->
+  <g>
+    <rect x="984" y="402" width="152" height="76" rx="8" fill="#ffffff" stroke="#9333ea" stroke-width="2" stroke-dasharray="6 4" />
+    <rect x="1028" y="410" width="64" height="15" rx="4" fill="#f3e8ff" />
+    <text x="1060" y="421" text-anchor="middle" class="sans pill-text" fill="#7e22ce">PLANNED</text>
+    <text x="1060" y="440" text-anchor="middle" class="sans node-title" fill="#581c87">SRS Scheduler</text>
+    <text x="1060" y="457" text-anchor="middle" class="sans node-sub" fill="#6b21a8">Phase 3 intervals</text>
+    <text x="1060" y="470" text-anchor="middle" class="mono node-path" fill="#7e22ce">3-stage mastery</text>
+  </g>
+
+  <!-- ROW 4: DATA (Orange) -->
+
+  <!-- Node 10: Bundled Assets -->
+  <g filter="url(#card-shadow)">
+    <rect x="148" y="546" width="282" height="72" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+    <text x="166" y="571" class="sans node-title" fill="#7c2d12">Bundled Country Assets</text>
+    <text x="166" y="588" class="sans node-sub" fill="#9a3412">195 records (193 UN + VA, PS) · Local SVGs</text>
+    <text x="166" y="605" class="mono node-path" fill="#c2410c">data/countries.json · public/flags/*.svg</text>
+  </g>
+
+  <!-- Node 11: Browser Storage -->
+  <g filter="url(#card-shadow)">
+    <rect x="480" y="546" width="248" height="72" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+    <text x="498" y="571" class="sans node-title" fill="#7c2d12">Browser Storage (Local-First)</text>
+    <text x="498" y="588" class="sans node-sub" fill="#9a3412">Progress v1 · Prefs · Active shuffle</text>
+    <text x="498" y="605" class="mono node-path" fill="#c2410c">localStorage · sessionStorage</text>
+  </g>
+
+  <!-- Node 12 (PLANNED): Visual Features -->
+  <g>
+    <rect x="774" y="546" width="362" height="72" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="2" stroke-dasharray="6 4" />
+    <rect x="1056" y="554" width="66" height="15" rx="4" fill="#ffedd5" />
+    <text x="1089" y="565" text-anchor="middle" class="sans pill-text" fill="#c2410c">PLANNED</text>
+    <text x="792" y="571" class="sans node-title" fill="#7c2d12">Confusing-Flag Data (Stub)</text>
+    <text x="792" y="588" class="sans node-sub" fill="#9a3412">195 empty records ready for visual tags</text>
+    <text x="792" y="605" class="mono node-path" fill="#c2410c">data/visual-features.json</text>
+  </g>
+
+  <!-- ROW 5: EXTERNAL SERVICES (Grey) -->
+
+  <!-- Node 13: mledoze/countries -->
+  <g filter="url(#card-shadow)">
+    <rect x="148" y="680" width="292" height="68" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+    <text x="166" y="704" class="sans node-title" fill="#1e293b">mledoze/countries (GitHub)</text>
+    <text x="166" y="721" class="sans node-sub" fill="#334155">Build &amp; audit scripts only (not runtime)</text>
+    <text x="166" y="737" class="mono node-path" fill="#475569">scripts/build-dataset.mjs · audit-scope.mjs</text>
+  </g>
+
+  <!-- Node 14: Supabase -->
+  <g filter="url(#card-shadow)">
+    <rect x="586" y="680" width="550" height="68" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+    <!-- Database icon -->
+    <g transform="translate(604, 700)">
+      <ellipse cx="12" cy="5" rx="10" ry="3.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.6" />
+      <path d="M 2 5 V 13 C 2 15 6.5 16.5 12 16.5 C 17.5 16.5 22 15 22 13 V 5" fill="none" stroke="#334155" stroke-width="1.6" />
+      <path d="M 2 13 V 21 C 2 23 6.5 24.5 12 24.5 C 17.5 24.5 22 23 22 21 V 13" fill="none" stroke="#334155" stroke-width="1.6" />
+    </g>
+    <text x="642" y="704" class="sans node-title" fill="#1e293b">Supabase Auth &amp; PostgreSQL (Optional Cloud Sync)</text>
+    <text x="642" y="721" class="sans node-sub" fill="#334155">Auth users · Trigger: handle_new_user() · Row Level Security (auth.uid() = id / user_id)</text>
+    <text x="642" y="737" class="mono node-path" fill="#475569">public.profiles · public.flag_progress · 20261023_init_schema.sql</text>
+  </g>
+
+  <!-- Footer caption -->
+  <text x="610" y="779" text-anchor="middle" class="sans node-path" fill="#64748b">Vexifer works completely offline for study &amp; practice in Guest Mode; Supabase is only required for accounts &amp; cross-device sync.</text>
+</svg>
